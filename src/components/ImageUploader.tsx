@@ -11,9 +11,14 @@ import {
 type ImageUploaderProps = {
   onUploaded: (url: string) => void
   userId: string
+  onUploadingChange?: (uploading: boolean) => void
 }
 
-export default function ImageUploader({ onUploaded, userId }: ImageUploaderProps) {
+export default function ImageUploader({
+  onUploaded,
+  userId,
+  onUploadingChange,
+}: ImageUploaderProps) {
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -68,6 +73,7 @@ export default function ImageUploader({ onUploaded, userId }: ImageUploaderProps
 
     setPreviewUrl(URL.createObjectURL(file))
     setUploading(true)
+    onUploadingChange?.(true)
 
     try {
       const url = await uploadProductImage(file, userId)
@@ -77,6 +83,7 @@ export default function ImageUploader({ onUploaded, userId }: ImageUploaderProps
       setError(err instanceof Error ? err.message : 'Gagal mengunggah gambar. Silakan coba lagi.')
     } finally {
       setUploading(false)
+      onUploadingChange?.(false)
     }
   }
 

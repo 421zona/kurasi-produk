@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import ImageUploader from '@/components/ImageUploader'
 import { supabase } from '@/lib/supabase'
 import type { User } from '@supabase/supabase-js'
 
@@ -24,10 +25,13 @@ export default function SubmitPage() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [imageUrl, setImageUrl] = useState('')
+  // Naikkan key ini setelah submit sukses supaya preview ImageUploader ikut bersih.
+  const [uploaderKey, setUploaderKey] = useState(0)
   const [price, setPrice] = useState('')
   const [affiliateUrl, setAffiliateUrl] = useState('')
   const [category, setCategory] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [uploadingImage, setUploadingImage] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -56,7 +60,7 @@ export default function SubmitPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!user) return
+    if (!user || uploadingImage) return
     setSubmitting(true)
     setError(null)
     setMessage(null)
@@ -83,6 +87,7 @@ export default function SubmitPage() {
     setTitle('')
     setDescription('')
     setImageUrl('')
+    setUploaderKey((key) => key + 1)
     setPrice('')
     setAffiliateUrl('')
     setCategory('')
@@ -173,16 +178,16 @@ export default function SubmitPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
-              URL Gambar
-            </label>
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:border-orange-500 focus:outline-none"
-              placeholder="https://..."
-            />
+            {user ? (
+              <ImageUploader
+                key={uploaderKey}
+                userId={user.id}
+                onUploaded={(url) => setImageUrl(url)}
+                onUploadingChange={setUploadingImage}
+              />
+            ) : (
+              <p className="text-sm text-gray-500">Memuat data user...</p>
+            )}
           </div>
 
           <div>
@@ -211,10 +216,14 @@ export default function SubmitPage() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || uploadingImage}
             className="w-full rounded-lg bg-orange-500 py-2 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-50"
           >
-            {submitting ? 'Mengirim...' : 'Kirim untuk Review'}
+            {uploadingImage
+              ? 'Tunggu gambar selesai diunggah...'
+              : submitting
+                ? 'Mengirim...'
+                : 'Kirim untuk Review'}
           </button>
         </form>
 
