@@ -2,10 +2,13 @@ import ProductCard from '@/components/ProductCard'
 import { supabase } from '@/lib/supabase'
 import AuthButton from '@/components/AuthButton'
 import Link from 'next/link'
+import type { Product } from '@/lib/products'
 
 export const instant = false
 
-type Product = {
+const FALLBACK_IMAGE_URL = 'https://picsum.photos/seed/no-image/400/400'
+
+type ProductRow = {
   id: string
   title: string
   description: string | null
@@ -26,7 +29,16 @@ async function getProducts(): Promise<Product[]> {
     console.error('Gagal ambil produk:', error.message)
     return []
   }
-  return (data ?? []) as Product[]
+
+  return ((data ?? []) as ProductRow[]).map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description ?? '',
+    image_url: row.image_url ?? FALLBACK_IMAGE_URL,
+    price: row.price ?? 0,
+    affiliate_url: row.affiliate_url,
+    category: row.category ?? '',
+  }))
 }
 
 export default async function Home() {
@@ -62,7 +74,7 @@ export default async function Home() {
         ) : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {products.map((product) => (
-              <ProductCard key={product.id} product={product as any} />
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
