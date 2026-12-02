@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="description" content="Simpan dan kelola link produk marketplace dalam satu tempat, tanpa akun dan tanpa server." />
+  <title>Kurasi Produk — Clipper Link Marketplace</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <h1>Kurasi Produk</h1>
+      <p>Tempel link produk marketplace, simpan di browser, lalu ambil lagi kapan saja. Tanpa akun, tanpa server.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">Clipping baru</h2>
+      <form id="clip-form">
+        <label>
+          Link produk
+          <input id="product-url" type="text" inputmode="url" placeholder="https://shopee.co.id/..." required />
+        </label>
+        <div class="grid">
+          <label>
+            Judul <span class="hint">(opsional)</span>
+            <input id="product-title" type="text" maxlength="120" placeholder="Nama produk" />
+          </label>
+          <label>
+            Harga <span class="hint">(opsional)</span>
+            <input id="product-price" type="text" inputmode="numeric" placeholder="Rp189.000" />
+          </label>
+        </div>
+        <label>
+          Catatan <span class="hint">(opsional)</span>
+          <input id="product-note" type="text" maxlength="300" placeholder="Ide konten, seller, atau alasan menyimpan" />
+        </label>
+        <button class="btn btn--primary" type="submit">Simpan clip</button>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="list-title">
+      <div class="panel__head">
+        <h2 id="list-title">Kumpulan clip</h2>
+        <span id="counter" class="counter"></span>
+      </div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Cari judul, link, atau catatan" aria-label="Cari clip" />
+        <select id="platform-filter" aria-label="Filter platform"></select>
+      </div>
+      <div class="toolbar toolbar--actions">
+        <button id="copy-all" class="btn btn--small" type="button">Salin semua link</button>
+        <button id="export" class="btn btn--small" type="button">Ekspor JSON</button>
+        <button id="import" class="btn btn--small" type="button">Impor JSON</button>
+        <button id="reset" class="btn btn--small btn--danger" type="button">Hapus semua</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+      </div>
+      <p id="empty-state" class="empty">Belum ada clip. Tempel link produk pertama di atas.</p>
+      <div id="clip-list" class="list"></div>
+    </section>
+
+    <footer>
+      Data tersimpan hanya di browser perangkat ini. Gunakan <strong>Ekspor JSON</strong> untuk cadangan atau pindah perangkat.
+    </footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+// Logika murni untuk clipper link produk. Tidak bergantung pada DOM, jadi bisa diuji dengan Node.
+export const STORAGE_KEY = 'kurasi_produk_clips_v1';
+
+export function normalizeUrl(raw) {
+  const value = String(raw ?? '').trim();
+  if (!value) throw new Error('Link tidak boleh kosong.');
+  const scheme = value.match(/^([a-zA-Z][a-zA-Z\d+.-]*):/)?.[1]?.toLowerCase();
+  if (scheme && scheme !== 'http' && scheme !== 'https') {
+    throw new Error('Link harus http atau https.');
+  }
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  let url;
+  try {
+    url = new URL(candidate);
+  } catch {
+    throw new Error('Link tidak valid.');
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error('Link harus http atau https.');
+  }
+  if (!url.hostname || !url.hostname.includes('.')) {
+    throw new Error('Alamat situs tidak valid.');
+  }
+  return url.toString();
+}
+
+export function platformFromUrl(url) {
+  const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  const rules = [
+    ['shopee', 'Shopee'],
+    ['tokopedia', 'Tokopedia'],
+    ['tiktok', 'TikTok Shop'],
+    ['lazada', 'Lazada'],
+    ['blibli', 'Blibli'],
+    ['bukalapak', 'Bukalapak'],
+    ['shopify', 'Shopify'],
+  ];
+  for (const [needle, label] of rules) {
+    if (host.includes(needle)) return label;
+  }
+  return host.split('.')[0] || host;
+}
+
+export function parsePrice(raw) {
+  const text = String(raw ?? '').trim();
+  if (!text) return null;
+  const digits = text.replace(/\D/g, '');
+  if (!digits) return null;
+  const value = Number(digits);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
+export function formatPrice(value) {
+  if (value === null || value === undefined) return 'Harga belum diisi';
+  return `Rp${new Intl.NumberFormat('id-ID').format(value)}`;
+}
+
+function newId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+export function createClip({url, title, price, note, createdAt} = {}) {
+  const normalized = normalizeUrl(url);
+  const host = new URL(normalized).hostname.replace(/^www\./, '');
+  return {
+    id: newId(),
+    url: normalized,
+    platform: platformFromUrl(normalized),
+    title: String(title ?? '').trim().slice(0, 120) || host,
+    price: parsePrice(price),
+    note: String(note ?? '').trim().slice(0, 300),
+    used: false,
+    createdAt: typeof createdAt === 'string' && !Number.isNaN(Date.parse(createdAt))
+      ? createdAt
+      : new Date().toISOString(),
+  };
+}
+
+export function sanitizeImportedClips(value) {
+  const raw = Array.isArray(value) ? value : (Array.isArray(value?.clips) ? value.clips : []);
+  const seen = new Set();
+  const result = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    let url;
+    try {
+      url = normalizeUrl(item.url);
+    } catch {
+      continue;
+    }
+    if (seen.has(url)) continue;
+    seen.add(url);
+    result.push({
+      id: typeof item.id === 'string' && item.id ? item.id.slice(0, 80) : newId(),
+      url,
+      platform: platformFromUrl(url),
+      title: String(item.title ?? '').trim().slice(0, 120) || new URL(url).hostname,
+      price: parsePrice(item.price),
+      note: String(item.note ?? '').trim().slice(0, 300),
+      used: item.used === true,
+      createdAt: typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt))
+        ? item.createdAt
+        : new Date().toISOString(),
+    });
+  }
+  return result;
+}
+
+export function filterClips(clips, {query = '', platform = ''} = {}) {
+  const needle = String(query).trim().toLowerCase();
+  return clips
+    .filter((clip) => !platform || clip.platform === platform)
+    .filter((clip) => {
+      if (!needle) return true;
+      return [clip.title, clip.url, clip.note, clip.platform]
+        .some((field) => String(field ?? '').toLowerCase().includes(needle));
+    })
+    .slice()
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+}

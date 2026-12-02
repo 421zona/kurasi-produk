@@ -1,0 +1,226 @@
+import {
+  STORAGE_KEY,
+  createClip,
+  filterClips,
+  formatPrice,
+  normalizeUrl,
+  platformFromUrl,
+  sanitizeImportedClips,
+} from './core.mjs';
+
+const $ = (selector) => document.querySelector(selector);
+const form = $('#clip-form');
+const urlInput = $('#product-url');
+const titleInput = $('#product-title');
+const priceInput = $('#product-price');
+const noteInput = $('#product-note');
+const searchInput = $('#search');
+const platformSelect = $('#platform-filter');
+const list = $('#clip-list');
+const emptyState = $('#empty-state');
+const counter = $('#counter');
+const status = $('#status');
+const fileInput = $('#import-file');
+
+const state = {clips: [], query: '', platform: ''};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    state.clips = raw ? sanitizeImportedClips(JSON.parse(raw)) : [];
+  } catch {
+    state.clips = [];
+    flash('Data lama tidak bisa dibaca; mulai dari kosong.');
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.clips));
+  } catch {
+    flash('Gagal menyimpan di browser (penyimpanan penuh?).');
+  }
+}
+
+function flash(message) {
+  status.textContent = message;
+  clearTimeout(flash.timer);
+  flash.timer = setTimeout(() => { status.textContent = ''; }, 4000);
+}
+
+function button(label, className, onClick) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = className;
+  el.textContent = label;
+  el.addEventListener('click', onClick);
+  return el;
+}
+
+function renderClip(clip) {
+  const card = document.createElement('article');
+  card.className = 'clip' + (clip.used ? ' clip--used' : '');
+
+  const top = document.createElement('div');
+  top.className = 'clip__top';
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  badge.textContent = clip.platform;
+  top.append(badge);
+
+  const title = document.createElement('h3');
+  title.className = 'clip__title';
+  title.textContent = clip.title;
+  card.append(top, title);
+
+  const meta = document.createElement('p');
+  meta.className = 'clip__meta';
+  meta.textContent = `${formatPrice(clip.price)} · ${new URL(clip.url).hostname}`;
+  card.append(meta);
+
+  if (clip.note) {
+    const note = document.createElement('p');
+    note.className = 'clip__note';
+    note.textContent = clip.note;
+    card.append(note);
+  }
+
+  const link = document.createElement('a');
+  link.className = 'clip__link';
+  link.href = clip.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Buka link ↗';
+  card.append(link);
+
+  const actions = document.createElement('div');
+  actions.className = 'clip__actions';
+  actions.append(
+    button('Salin', 'btn btn--small', async () => {
+      try {
+        await navigator.clipboard.writeText(clip.url);
+        flash('Link disalin.');
+      } catch {
+        flash('Gagal menyalin; salin manual dari link.');
+      }
+    }),
+    button(clip.used ? 'Batalkan' : 'Dipakai', 'btn btn--small', () => {
+      clip.used = !clip.used;
+      save();
+      render();
+    }),
+    button('Hapus', 'btn btn--small btn--danger', () => {
+      state.clips = state.clips.filter((item) => item.id !== clip.id);
+      save();
+      render();
+      flash('Clip dihapus.');
+    }),
+  );
+  card.append(actions);
+  return card;
+}
+
+function render() {
+  const shown = filterClips(state.clips, state);
+  list.replaceChildren(...shown.map(renderClip));
+  emptyState.hidden = shown.length > 0;
+  counter.textContent = `${shown.length} dari ${state.clips.length} clip`;
+
+  const platforms = [...new Set(state.clips.map((clip) => clip.platform))].sort();
+  const previous = platformSelect.value;
+  platformSelect.replaceChildren(
+    new Option('Semua platform', ''),
+    ...platforms.map((name) => new Option(name, name)),
+  );
+  platformSelect.value = platforms.includes(previous) ? previous : '';
+  state.platform = platformSelect.value;
+}
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  try {
+    const clip = createClip({
+      url: urlInput.value,
+      title: titleInput.value,
+      price: priceInput.value,
+      note: noteInput.value,
+    });
+    state.clips.push(clip);
+    save();
+    form.reset();
+    render();
+    flash(`Clip tersimpan: ${clip.platform}`);
+  } catch (error) {
+    flash(error.message);
+  }
+});
+
+searchInput.addEventListener('input', () => {
+  state.query = searchInput.value;
+  render();
+});
+
+platformSelect.addEventListener('change', () => {
+  state.platform = platformSelect.value;
+  render();
+});
+
+$('#copy-all').addEventListener('click', async () => {
+  const links = filterClips(state.clips, state).map((clip) => clip.url).join('\n');
+  if (!links) return flash('Belum ada link untuk disalin.');
+  try {
+    await navigator.clipboard.writeText(links);
+    flash(`${state.clips.length} link disalin.`);
+  } catch {
+    flash('Gagal menyalin.');
+  }
+});
+
+$('#export').addEventListener('click', () => {
+  const payload = JSON.stringify({version: 1, exportedAt: new Date().toISOString(), clips: state.clips}, null, 2);
+  const url = URL.createObjectURL(new Blob([payload], {type: 'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `kurasi-produk-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  flash('Data diekspor.');
+});
+
+$('#import').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files?.[0];
+  if (!file) return;
+  try {
+    const imported = sanitizeImportedClips(JSON.parse(await file.text()));
+    const known = new Set(state.clips.map((clip) => normalizeUrl(clip.url)));
+    let added = 0;
+    for (const clip of imported) {
+      if (known.has(clip.url)) continue;
+      known.add(clip.url);
+      state.clips.push(clip);
+      added += 1;
+    }
+    save();
+    render();
+    flash(`${added} clip baru diimpor.`);
+  } catch {
+    flash('File bukan JSON clip yang valid.');
+  }
+  fileInput.value = '';
+});
+
+$('#reset').addEventListener('click', () => {
+  if (!confirm('Hapus semua clip di browser ini? Ekspor dulu kalau mau menyimpan cadangan.')) return;
+  state.clips = [];
+  save();
+  render();
+  flash('Semua clip dihapus.');
+});
+
+load();
+render();
+
+// Dipakai oleh smoke test untuk memastikan modul termuat tanpa error.
+window.__kurasiReady = true;
+window.__kurasiHelpers = {platformFromUrl};
