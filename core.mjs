@@ -1,5 +1,7 @@
 // Logika murni untuk clipper link produk. Tidak bergantung pada DOM, jadi bisa diuji dengan Node.
 export const STORAGE_KEY = 'kurasi_produk_clips_v1';
+export const STATUSES = ['Ide', 'Konten jadi', 'Sudah post'];
+export const CATEGORIES = ['Rumah', 'Anak', 'Dapur', 'Fashion', 'Elektronik', 'Lainnya'];
 
 export function normalizeUrl(raw) {
   const value = String(raw ?? '').trim();
@@ -75,12 +77,36 @@ export function copyTarget(clip) {
   return clip?.affiliateUrl || clip?.url || '';
 }
 
+export function formatCheckedAt(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('id-ID', {day: 'numeric', month: 'short'}).format(date);
+}
+
+export function buildCaption(clip) {
+  const title = String(clip?.title ?? 'Produk');
+  const price = clip?.price === null || clip?.price === undefined
+    ? 'harga belum diisi'
+    : formatPrice(clip.price);
+  return `Rekomendasi ${title} — ${price}\n${copyTarget(clip)}\n#RekomendasiProduk #Affiliate`;
+}
+
+function normalizedCategory(raw) {
+  const value = String(raw ?? '').trim();
+  return CATEGORIES.includes(value) ? value : 'Lainnya';
+}
+
+function normalizedStatus(value, used) {
+  if (STATUSES.includes(value)) return value;
+  return used === true ? 'Sudah post' : 'Ide';
+}
+
 function newId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function createClip({url, title, price, note, affiliateUrl, commission, createdAt} = {}) {
+export function createClip({url, title, price, note, affiliateUrl, commission, category, status, createdAt} = {}) {
   const normalized = normalizeUrl(url);
   const host = new URL(normalized).hostname.replace(/^www\./, '');
   return {
@@ -92,7 +118,8 @@ export function createClip({url, title, price, note, affiliateUrl, commission, c
     note: String(note ?? '').trim().slice(0, 300),
     affiliateUrl: optionalUrl(affiliateUrl),
     commission: parseCommission(commission),
-    used: false,
+    category: normalizedCategory(category),
+    status: normalizedStatus(status, false),
     createdAt: typeof createdAt === 'string' && !Number.isNaN(Date.parse(createdAt))
       ? createdAt
       : new Date().toISOString(),
@@ -122,7 +149,8 @@ export function sanitizeImportedClips(value) {
       note: String(item.note ?? '').trim().slice(0, 300),
       affiliateUrl: optionalUrl(item.affiliateUrl),
       commission: parseCommission(item.commission),
-      used: item.used === true,
+      category: normalizedCategory(item.category),
+      status: normalizedStatus(item.status, item.used),
       createdAt: typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt))
         ? item.createdAt
         : new Date().toISOString(),
@@ -131,13 +159,14 @@ export function sanitizeImportedClips(value) {
   return result;
 }
 
-export function filterClips(clips, {query = '', platform = ''} = {}) {
+export function filterClips(clips, {query = '', platform = '', category = ''} = {}) {
   const needle = String(query).trim().toLowerCase();
   return clips
     .filter((clip) => !platform || clip.platform === platform)
+    .filter((clip) => !category || clip.category === category)
     .filter((clip) => {
       if (!needle) return true;
-      return [clip.title, clip.url, clip.note, clip.platform]
+      return [clip.title, clip.url, clip.note, clip.platform, clip.category]
         .some((field) => String(field ?? '').toLowerCase().includes(needle));
     })
     .slice()

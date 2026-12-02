@@ -1,9 +1,12 @@
 import {
   STORAGE_KEY,
+  STATUSES,
+  buildCaption,
   createClip,
   copyTarget,
   filterClips,
   formatPrice,
+  formatCheckedAt,
   normalizeUrl,
   platformFromUrl,
   sanitizeImportedClips,
@@ -17,15 +20,17 @@ const priceInput = $('#product-price');
 const noteInput = $('#product-note');
 const affiliateInput = $('#affiliate-url');
 const commissionInput = $('#commission');
+const categoryInput = $('#product-category');
 const searchInput = $('#search');
 const platformSelect = $('#platform-filter');
+const categoryFilter = $('#category-filter');
 const list = $('#clip-list');
 const emptyState = $('#empty-state');
 const counter = $('#counter');
 const status = $('#status');
 const fileInput = $('#import-file');
 
-const state = {clips: [], query: '', platform: ''};
+const state = {clips: [], query: '', platform: '', category: ''};
 
 function load() {
   try {
@@ -86,21 +91,25 @@ function button(label, className, onClick) {
 
 function renderClip(clip) {
   const card = document.createElement('article');
-  card.className = 'clip' + (clip.used ? ' clip--used' : '');
+  card.className = 'clip' + (clip.status === 'Sudah post' ? ' clip--done' : '');
 
   const top = document.createElement('div');
   top.className = 'clip__top';
   const badge = document.createElement('span');
   badge.className = 'badge';
   badge.textContent = clip.platform;
-  top.append(badge);
+  const statusBadge = document.createElement('span');
+  statusBadge.className = 'status-badge';
+  statusBadge.textContent = clip.status;
+  top.append(badge, statusBadge);
 
   const title = document.createElement('h3');
   title.className = 'clip__title';
   title.textContent = clip.title;
   card.append(top, title);
 
-  const metaText = [`${formatPrice(clip.price)} · ${new URL(clip.url).hostname}`];
+  const metaText = [`${formatPrice(clip.price)}${clip.price === null ? '' : ` · dicek ${formatCheckedAt(clip.createdAt)}`} · ${new URL(clip.url).hostname}`];
+  metaText.push(`kategori ${clip.category || 'Lainnya'}`);
   if (clip.commission !== null && clip.commission !== undefined) metaText.push(`komisi ${clip.commission}%`);
   if (clip.affiliateUrl) metaText.push('afiliasi aktif');
   const meta = document.createElement('p');
@@ -134,10 +143,11 @@ function renderClip(clip) {
         flash('Gagal menyalin; salin manual dari link.');
       }
     }),
-    button(clip.used ? 'Batalkan' : 'Dipakai', 'btn btn--small', () => {
-      clip.used = !clip.used;
+    button(`→ ${STATUSES[(STATUSES.indexOf(clip.status) + 1) % STATUSES.length]}`, 'btn btn--small', () => {
+      clip.status = STATUSES[(STATUSES.indexOf(clip.status) + 1) % STATUSES.length];
       save();
       render();
+      flash(`Status: ${clip.status}`);
     }),
     button('Hapus', 'btn btn--small btn--danger', () => {
       const index = state.clips.findIndex((item) => item.id === clip.id);
@@ -178,6 +188,7 @@ form.addEventListener('submit', (event) => {
       note: noteInput.value,
       affiliateUrl: affiliateInput.value,
       commission: commissionInput.value,
+      category: categoryInput.value,
     });
     state.clips.push(clip);
     save();
@@ -199,6 +210,11 @@ platformSelect.addEventListener('change', () => {
   render();
 });
 
+categoryFilter.addEventListener('change', () => {
+  state.category = categoryFilter.value;
+  render();
+});
+
 $('#copy-all').addEventListener('click', async () => {
   const links = filterClips(state.clips, state).map(copyTarget).join('\n');
   if (!links) return flash('Belum ada link untuk disalin.');
@@ -207,6 +223,17 @@ $('#copy-all').addEventListener('click', async () => {
     flash(`${state.clips.length} link disalin.`);
   } catch {
     flash('Gagal menyalin.');
+  }
+});
+
+$('#copy-caption').addEventListener('click', async () => {
+  const clip = filterClips(state.clips, state)[0];
+  if (!clip) return flash('Belum ada caption untuk disalin.');
+  try {
+    await navigator.clipboard.writeText(buildCaption(clip));
+    flash('Caption disalin.');
+  } catch {
+    flash('Gagal menyalin caption.');
   }
 });
 
@@ -257,4 +284,4 @@ render();
 
 // Dipakai oleh smoke test untuk memastikan modul termuat tanpa error.
 window.__kurasiReady = true;
-window.__kurasiHelpers = {platformFromUrl, copyTarget};
+window.__kurasiHelpers = {platformFromUrl, copyTarget, buildCaption};

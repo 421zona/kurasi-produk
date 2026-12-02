@@ -31,6 +31,17 @@
             Harga <span class="hint">(opsional)</span>
             <input id="product-price" type="text" inputmode="numeric" placeholder="Rp189.000" />
           </label>
+          <label>
+            Kategori
+            <select id="product-category">
+              <option value="Lainnya">Lainnya</option>
+              <option value="Rumah">Rumah</option>
+              <option value="Anak">Anak</option>
+              <option value="Dapur">Dapur</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Elektronik">Elektronik</option>
+            </select>
+          </label>
         </div>
         <label>
           Catatan <span class="hint">(opsional)</span>
@@ -63,9 +74,19 @@
       <div class="toolbar">
         <input id="search" type="search" placeholder="Cari judul, link, atau catatan" aria-label="Cari clip" />
         <select id="platform-filter" aria-label="Filter platform"></select>
+        <select id="category-filter" aria-label="Filter kategori">
+          <option value="">Semua kategori</option>
+          <option value="Rumah">Rumah</option>
+          <option value="Anak">Anak</option>
+          <option value="Dapur">Dapur</option>
+          <option value="Fashion">Fashion</option>
+          <option value="Elektronik">Elektronik</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
       </div>
       <div class="toolbar toolbar--actions">
         <button id="copy-all" class="btn btn--small" type="button">Salin semua link</button>
+        <button id="copy-caption" class="btn btn--small" type="button">Salin caption</button>
         <button id="export" class="btn btn--small" type="button">Ekspor JSON</button>
         <button id="import" class="btn btn--small" type="button">Impor JSON</button>
         <button id="reset" class="btn btn--small btn--danger" type="button">Hapus semua</button>

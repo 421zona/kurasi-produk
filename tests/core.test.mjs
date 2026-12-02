@@ -4,7 +4,9 @@ import {
   createClip,
   copyTarget,
   filterClips,
+  formatCheckedAt,
   formatPrice,
+  buildCaption,
   normalizeUrl,
   parseCommission,
   parsePrice,
@@ -63,7 +65,8 @@ test('createClip mengisi judul dan harga default', () => {
   const clip = createClip({url: 'shopee.co.id/produk/abc', price: 'Rp 25.000'});
   assert.equal(clip.title, 'shopee.co.id');
   assert.equal(clip.price, 25000);
-  assert.equal(clip.used, false);
+  assert.equal(clip.status, 'Ide');
+  assert.equal(clip.category, 'Lainnya');
   assert.equal(clip.platform, 'Shopee');
 });
 
@@ -80,6 +83,29 @@ test('sanitizeImportedClips membuang entitas invalid dan menduplikasi URL', () =
   assert.equal(result[0].affiliateUrl, 'https://s.shopee.co.id/x');
   assert.equal(result[0].commission, 8);
   assert.equal(result[1].platform, 'Tokopedia');
+});
+
+test('filterClips bisa difilter per kategori', () => {
+  const clips = [
+    createClip({url: 'https://shopee.co.id/a', title: 'Panci', category: 'Dapur'}),
+    createClip({url: 'https://tokopedia.com/b', title: 'Kaos', category: 'Fashion'}),
+  ];
+  assert.equal(filterClips(clips, {category: 'Dapur'}).length, 1);
+  assert.equal(filterClips(clips, {query: 'fashion'}).length, 1);
+});
+
+test('buildCaption memakai link afiliasi dan harga', () => {
+  const clip = createClip({url: 'https://shopee.co.id/p/1', title: 'Earphone', price: '189000', affiliateUrl: 's.shopee.co.id/x'});
+  const caption = buildCaption(clip);
+  assert.match(caption, /Rekomendasi Earphone — Rp189\.000/);
+  assert.match(caption, /https:\/\/s\.shopee\.co\.id\/x/);
+  assert.match(caption, /#RekomendasiProduk #Affiliate/);
+});
+
+test('status lama used:true diimpor sebagai Sudah post', () => {
+  const [clip] = sanitizeImportedClips([{url: 'https://shopee.co.id/old', used: true}]);
+  assert.equal(clip.status, 'Sudah post');
+  assert.equal(formatCheckedAt(clip.createdAt).length > 0, true);
 });
 
 test('filterClips mencari teks dan mengurutkan terbaru', () => {

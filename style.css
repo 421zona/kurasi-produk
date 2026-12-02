@@ -51,7 +51,7 @@ input[type="text"], input[type="search"], select {
   background: #fff;
 }
 input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--accent); }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 
 .btn {
   border: 1px solid var(--line);
@@ -74,16 +74,17 @@ input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--acce
 .advanced { border-top: 1px dashed var(--line); padding-top: 10px; }
 .advanced summary { font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--muted); }
 .advanced[open] summary { margin-bottom: 10px; }
-.toolbar { display: grid; grid-template-columns: 1fr 190px; gap: 10px; margin-bottom: 10px; }
+.toolbar { display: grid; grid-template-columns: 1fr 170px 170px; gap: 10px; margin-bottom: 10px; }
 .toolbar--actions { display: flex; flex-wrap: wrap; }
 .counter { font-size: 0.85rem; color: var(--muted); }
 .empty { color: var(--muted); text-align: center; padding: 28px 8px; }
 
 .list { display: grid; gap: 12px; }
 .clip { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-.clip--used { background: #f0fdf4; border-color: #bbf7d0; }
+.clip--done { background: #f0fdf4; border-color: #bbf7d0; }
 .clip__top { display: flex; justify-content: space-between; }
 .badge { font-size: 0.72rem; font-weight: 700; color: var(--accent); background: #eff6ff; border-radius: 999px; padding: 3px 10px; }
+.status-badge { font-size: 0.72rem; font-weight: 700; color: #475467; background: #f2f4f7; border-radius: 999px; padding: 3px 10px; }
 .clip__title { margin: 8px 0 4px; font-size: 1rem; overflow-wrap: anywhere; }
 .clip__meta { margin: 0 0 4px; font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
 .clip__note { margin: 0 0 8px; font-size: 0.88rem; }
