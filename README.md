@@ -16,9 +16,10 @@ Atau tinggal upload seluruh isi folder ini ke GitHub Pages / hosting statis apa 
 
 ## Yang bisa dilakukan
 
-- Menyimpan link dari Shopee, Tokopedia, TikTok Shop, Lazada, Blibli, Bukalapak, atau situs lain (dideteksi otomatis dari domain).
+- Menyimpan link dari Shopee (termasuk `shp.ee` dan `s.shopee.*`), Tokopedia, TikTok Shop, Lazada, Blibli, Bukalapak, atau situs lain — platform dideteksi otomatis.
+- Menyimpan **link afiliasi dan komisi** secara opsional. Kalau link afiliasi diisi, tombol Salin dan Salin semua link memakai link itu, bukan link produk.
 - Mencari berdasarkan judul, link, platform, atau catatan.
-- Menandai clip sudah dipakai, menyalin satu link atau semua link, dan menghapus clip.
+- Menandai clip sudah dipakai, menyalin satu link atau semua link, dan menghapus clip. **Hapus bisa diurungkan** selama 5 detik.
 - **Ekspor / impor JSON** untuk cadangan atau pindah perangkat.
 
 ## Batasan yang disengaja

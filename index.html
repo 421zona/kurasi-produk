@@ -36,6 +36,20 @@
           Catatan <span class="hint">(opsional)</span>
           <input id="product-note" type="text" maxlength="300" placeholder="Ide konten, seller, atau alasan menyimpan" />
         </label>
+        <details class="advanced">
+          <summary>Affiliate <span class="hint">(opsional)</span></summary>
+          <div class="grid">
+            <label>
+              Link afiliasi
+              <input id="affiliate-url" type="text" inputmode="url" placeholder="https://s.shopee.co.id/..." />
+            </label>
+            <label>
+              Komisi
+              <input id="commission" type="text" inputmode="decimal" placeholder="8%" />
+            </label>
+          </div>
+          <p class="hint small">Kalau diisi, tombol Salin akan memakai link afiliasi.</p>
+        </details>
         <button class="btn btn--primary" type="submit">Simpan clip</button>
       </form>
       <p id="status" class="status" role="status" aria-live="polite"></p>

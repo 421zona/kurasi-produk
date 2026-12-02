@@ -28,6 +28,7 @@ export function platformFromUrl(url) {
   const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
   const rules = [
     ['shopee', 'Shopee'],
+    ['shp.ee', 'Shopee'],
     ['tokopedia', 'Tokopedia'],
     ['tiktok', 'TikTok Shop'],
     ['lazada', 'Lazada'],
@@ -55,12 +56,31 @@ export function formatPrice(value) {
   return `Rp${new Intl.NumberFormat('id-ID').format(value)}`;
 }
 
+export function parseCommission(raw) {
+  const text = String(raw ?? '').trim().replace(',', '.').replace('%', '');
+  if (!text) return null;
+  const value = Number(text);
+  return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
+}
+
+function optionalUrl(raw) {
+  try {
+    return normalizeUrl(raw);
+  } catch {
+    return '';
+  }
+}
+
+export function copyTarget(clip) {
+  return clip?.affiliateUrl || clip?.url || '';
+}
+
 function newId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function createClip({url, title, price, note, createdAt} = {}) {
+export function createClip({url, title, price, note, affiliateUrl, commission, createdAt} = {}) {
   const normalized = normalizeUrl(url);
   const host = new URL(normalized).hostname.replace(/^www\./, '');
   return {
@@ -70,6 +90,8 @@ export function createClip({url, title, price, note, createdAt} = {}) {
     title: String(title ?? '').trim().slice(0, 120) || host,
     price: parsePrice(price),
     note: String(note ?? '').trim().slice(0, 300),
+    affiliateUrl: optionalUrl(affiliateUrl),
+    commission: parseCommission(commission),
     used: false,
     createdAt: typeof createdAt === 'string' && !Number.isNaN(Date.parse(createdAt))
       ? createdAt
@@ -98,6 +120,8 @@ export function sanitizeImportedClips(value) {
       title: String(item.title ?? '').trim().slice(0, 120) || new URL(url).hostname,
       price: parsePrice(item.price),
       note: String(item.note ?? '').trim().slice(0, 300),
+      affiliateUrl: optionalUrl(item.affiliateUrl),
+      commission: parseCommission(item.commission),
       used: item.used === true,
       createdAt: typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt))
         ? item.createdAt

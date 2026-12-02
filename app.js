@@ -1,6 +1,7 @@
 import {
   STORAGE_KEY,
   createClip,
+  copyTarget,
   filterClips,
   formatPrice,
   normalizeUrl,
@@ -14,6 +15,8 @@ const urlInput = $('#product-url');
 const titleInput = $('#product-title');
 const priceInput = $('#product-price');
 const noteInput = $('#product-note');
+const affiliateInput = $('#affiliate-url');
+const commissionInput = $('#commission');
 const searchInput = $('#search');
 const platformSelect = $('#platform-filter');
 const list = $('#clip-list');
@@ -42,10 +45,34 @@ function save() {
   }
 }
 
+let undoTimer = null;
+
+function clearUndo() {
+  if (undoTimer) clearTimeout(undoTimer);
+  undoTimer = null;
+  status.replaceChildren();
+}
+
 function flash(message) {
-  status.textContent = message;
+  clearUndo();
   clearTimeout(flash.timer);
+  status.textContent = message;
   flash.timer = setTimeout(() => { status.textContent = ''; }, 4000);
+}
+
+function showUndo(clip, index) {
+  clearTimeout(flash.timer);
+  clearUndo();
+  status.append(
+    document.createTextNode('Clip dihapus.'),
+    button('Urungkan', 'btn btn--small', () => {
+      state.clips.splice(index, 0, clip);
+      save();
+      render();
+      flash('Clip dikembalikan.');
+    }),
+  );
+  undoTimer = setTimeout(clearUndo, 5000);
 }
 
 function button(label, className, onClick) {
@@ -73,9 +100,12 @@ function renderClip(clip) {
   title.textContent = clip.title;
   card.append(top, title);
 
+  const metaText = [`${formatPrice(clip.price)} · ${new URL(clip.url).hostname}`];
+  if (clip.commission !== null && clip.commission !== undefined) metaText.push(`komisi ${clip.commission}%`);
+  if (clip.affiliateUrl) metaText.push('afiliasi aktif');
   const meta = document.createElement('p');
   meta.className = 'clip__meta';
-  meta.textContent = `${formatPrice(clip.price)} · ${new URL(clip.url).hostname}`;
+  meta.textContent = metaText.join(' · ');
   card.append(meta);
 
   if (clip.note) {
@@ -98,8 +128,8 @@ function renderClip(clip) {
   actions.append(
     button('Salin', 'btn btn--small', async () => {
       try {
-        await navigator.clipboard.writeText(clip.url);
-        flash('Link disalin.');
+        await navigator.clipboard.writeText(copyTarget(clip));
+        flash(clip.affiliateUrl ? 'Link afiliasi disalin.' : 'Link disalin.');
       } catch {
         flash('Gagal menyalin; salin manual dari link.');
       }
@@ -110,10 +140,12 @@ function renderClip(clip) {
       render();
     }),
     button('Hapus', 'btn btn--small btn--danger', () => {
-      state.clips = state.clips.filter((item) => item.id !== clip.id);
+      const index = state.clips.findIndex((item) => item.id === clip.id);
+      if (index < 0) return;
+      const [removed] = state.clips.splice(index, 1);
       save();
       render();
-      flash('Clip dihapus.');
+      showUndo(removed, index);
     }),
   );
   card.append(actions);
@@ -144,6 +176,8 @@ form.addEventListener('submit', (event) => {
       title: titleInput.value,
       price: priceInput.value,
       note: noteInput.value,
+      affiliateUrl: affiliateInput.value,
+      commission: commissionInput.value,
     });
     state.clips.push(clip);
     save();
@@ -166,7 +200,7 @@ platformSelect.addEventListener('change', () => {
 });
 
 $('#copy-all').addEventListener('click', async () => {
-  const links = filterClips(state.clips, state).map((clip) => clip.url).join('\n');
+  const links = filterClips(state.clips, state).map(copyTarget).join('\n');
   if (!links) return flash('Belum ada link untuk disalin.');
   try {
     await navigator.clipboard.writeText(links);
@@ -223,4 +257,4 @@ render();
 
 // Dipakai oleh smoke test untuk memastikan modul termuat tanpa error.
 window.__kurasiReady = true;
-window.__kurasiHelpers = {platformFromUrl};
+window.__kurasiHelpers = {platformFromUrl, copyTarget};

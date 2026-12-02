@@ -69,6 +69,11 @@ input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--acce
 .btn--danger { color: var(--danger); }
 
 .status { min-height: 1.4em; margin: 10px 0 0; font-size: 0.88rem; color: var(--muted); }
+.status .btn { margin-left: 6px; }
+.small { font-size: 0.8rem; }
+.advanced { border-top: 1px dashed var(--line); padding-top: 10px; }
+.advanced summary { font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--muted); }
+.advanced[open] summary { margin-bottom: 10px; }
 .toolbar { display: grid; grid-template-columns: 1fr 190px; gap: 10px; margin-bottom: 10px; }
 .toolbar--actions { display: flex; flex-wrap: wrap; }
 .counter { font-size: 0.85rem; color: var(--muted); }
