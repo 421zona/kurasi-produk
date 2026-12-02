@@ -22,6 +22,8 @@ Atau tinggal upload seluruh isi folder ini ke GitHub Pages / hosting statis apa 
 - Menyimpan kategori cepat (Rumah / Anak / Dapur / Fashion / Elektronik / Lainnya).
 - Status berjalan: **Ide → Konten jadi → Sudah post**, cukup satu tombol.
 - **Salin caption** otomatis: `Rekomendasi {judul} — {harga}` + link afiliasi + hashtag.
+- **URL gambar produk** opsional; thumbnail muncul di kartu kalau diisi. Tetap manual, tidak diambil otomatis dari marketplace.
+- Pengingat lembut untuk **ekspor JSON** setiap kelipatan 20 clip, supaya cadangan tidak terlupa.
 - Harga menampilkan tanggal saat clip dibuat (“dicek 2 Des”), jadi kelihatan kalau sudah lama.
 - Menyalin satu link atau semua link, menghapus clip. **Hapus bisa diurungkan** selama 5 detik.
 - **Ekspor / impor JSON** untuk cadangan atau pindah perangkat.

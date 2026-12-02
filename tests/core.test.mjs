@@ -102,6 +102,13 @@ test('buildCaption memakai link afiliasi dan harga', () => {
   assert.match(caption, /#RekomendasiProduk #Affiliate/);
 });
 
+test('imageUrl divalidasi dan disimpan aman', () => {
+  const clip = createClip({url: 'https://shopee.co.id/p/9', imageUrl: 'https://gambar.example/produk.jpg'});
+  assert.equal(clip.imageUrl, 'https://gambar.example/produk.jpg');
+  const bad = createClip({url: 'https://shopee.co.id/p/9', imageUrl: 'javascript:alert(1)'});
+  assert.equal(bad.imageUrl, '');
+});
+
 test('status lama used:true diimpor sebagai Sudah post', () => {
   const [clip] = sanitizeImportedClips([{url: 'https://shopee.co.id/old', used: true}]);
   assert.equal(clip.status, 'Sudah post');

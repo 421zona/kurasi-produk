@@ -83,6 +83,7 @@ input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--acce
 .clip { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
 .clip--done { background: #f0fdf4; border-color: #bbf7d0; }
 .clip__top { display: flex; justify-content: space-between; }
+.clip__thumb { display: block; max-width: 120px; max-height: 120px; object-fit: cover; border-radius: 8px; margin: 10px 0; border: 1px solid var(--line); }
 .badge { font-size: 0.72rem; font-weight: 700; color: var(--accent); background: #eff6ff; border-radius: 999px; padding: 3px 10px; }
 .status-badge { font-size: 0.72rem; font-weight: 700; color: #475467; background: #f2f4f7; border-radius: 999px; padding: 3px 10px; }
 .clip__title { margin: 8px 0 4px; font-size: 1rem; overflow-wrap: anywhere; }

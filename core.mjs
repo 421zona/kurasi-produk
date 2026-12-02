@@ -106,7 +106,7 @@ function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function createClip({url, title, price, note, affiliateUrl, commission, category, status, createdAt} = {}) {
+export function createClip({url, title, price, note, affiliateUrl, commission, category, status, imageUrl, createdAt} = {}) {
   const normalized = normalizeUrl(url);
   const host = new URL(normalized).hostname.replace(/^www\./, '');
   return {
@@ -120,6 +120,7 @@ export function createClip({url, title, price, note, affiliateUrl, commission, c
     commission: parseCommission(commission),
     category: normalizedCategory(category),
     status: normalizedStatus(status, false),
+    imageUrl: optionalUrl(imageUrl),
     createdAt: typeof createdAt === 'string' && !Number.isNaN(Date.parse(createdAt))
       ? createdAt
       : new Date().toISOString(),
@@ -151,6 +152,7 @@ export function sanitizeImportedClips(value) {
       commission: parseCommission(item.commission),
       category: normalizedCategory(item.category),
       status: normalizedStatus(item.status, item.used),
+      imageUrl: optionalUrl(item.imageUrl),
       createdAt: typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt))
         ? item.createdAt
         : new Date().toISOString(),

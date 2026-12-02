@@ -21,6 +21,7 @@ const noteInput = $('#product-note');
 const affiliateInput = $('#affiliate-url');
 const commissionInput = $('#commission');
 const categoryInput = $('#product-category');
+const imageInput = $('#image-url');
 const searchInput = $('#search');
 const platformSelect = $('#platform-filter');
 const categoryFilter = $('#category-filter');
@@ -102,11 +103,22 @@ function renderClip(clip) {
   statusBadge.className = 'status-badge';
   statusBadge.textContent = clip.status;
   top.append(badge, statusBadge);
+  card.append(top);
+
+  if (clip.imageUrl) {
+    const thumb = document.createElement('img');
+    thumb.className = 'clip__thumb';
+    thumb.src = clip.imageUrl;
+    thumb.alt = '';
+    thumb.loading = 'lazy';
+    thumb.addEventListener('error', () => thumb.remove(), {once: true});
+    card.append(thumb);
+  }
 
   const title = document.createElement('h3');
   title.className = 'clip__title';
   title.textContent = clip.title;
-  card.append(top, title);
+  card.append(title);
 
   const metaText = [`${formatPrice(clip.price)}${clip.price === null ? '' : ` · dicek ${formatCheckedAt(clip.createdAt)}`} · ${new URL(clip.url).hostname}`];
   metaText.push(`kategori ${clip.category || 'Lainnya'}`);
@@ -189,12 +201,16 @@ form.addEventListener('submit', (event) => {
       affiliateUrl: affiliateInput.value,
       commission: commissionInput.value,
       category: categoryInput.value,
+      imageUrl: imageInput.value,
     });
     state.clips.push(clip);
     save();
     form.reset();
     render();
-    flash(`Clip tersimpan: ${clip.platform}`);
+    const total = state.clips.length;
+    flash(total > 0 && total % 20 === 0
+      ? `Sudah ${total} clip. Yuk Ekspor JSON biar aman.`
+      : `Clip tersimpan: ${clip.platform}`);
   } catch (error) {
     flash(error.message);
   }
