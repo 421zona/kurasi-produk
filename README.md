@@ -50,3 +50,12 @@ tests/          unit test untuk core.mjs
 node --test tests/*.test.mjs
 node --check app.js && node --check core.mjs
 ```
+
+## Alamat live
+
+https://kurasi-produk.pages.dev
+
+Di-host di Cloudflare Pages (Direct Upload), tetap satu folder statis tanpa build.
+Setiap perubahan: upload 4 berkas (`index.html`, `app.js`, `core.mjs`, `style.css`) ke
+`/pages/assets/upload` lalu buat deployment dengan manifest. GitHub Pages belum aktif
+untuk repo ini, jadi push ke GitHub tidak otomatis mengubah situs.
