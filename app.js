@@ -10,6 +10,8 @@ import {
   normalizeUrl,
   platformFromUrl,
   sanitizeImportedClips,
+  assertImportSize,
+  parseImportPayload,
 } from './core.mjs';
 
 const $ = (selector) => document.querySelector(selector);
@@ -269,7 +271,8 @@ fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
   if (!file) return;
   try {
-    const imported = sanitizeImportedClips(JSON.parse(await file.text()));
+    assertImportSize(file.size);
+    const imported = sanitizeImportedClips(parseImportPayload(await file.text(), {byteSize: file.size}));
     const known = new Set(state.clips.map((clip) => normalizeUrl(clip.url)));
     let added = 0;
     for (const clip of imported) {
@@ -281,8 +284,8 @@ fileInput.addEventListener('change', async () => {
     save();
     render();
     flash(`${added} clip baru diimpor.`);
-  } catch {
-    flash('File bukan JSON clip yang valid.');
+  } catch (error) {
+    flash(error?.message || 'File bukan JSON clip yang valid.');
   }
   fileInput.value = '';
 });

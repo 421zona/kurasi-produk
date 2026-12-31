@@ -127,6 +127,39 @@ export function createClip({url, title, price, note, affiliateUrl, commission, c
   };
 }
 
+export const MAX_IMPORT_BYTES = 1024 * 1024;
+
+export function formatFileSize(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value <= 0) return '0 B';
+  if (value >= MAX_IMPORT_BYTES) return `${(value / MAX_IMPORT_BYTES).toFixed(1).replace('.', ',')} MB`;
+  if (value >= 1024) return `${Math.round(value / 1024)} KB`;
+  return `${Math.round(value)} B`;
+}
+
+export function assertImportSize(bytes) {
+  const size = Number(bytes);
+  if (Number.isFinite(size) && size > MAX_IMPORT_BYTES) {
+    throw new Error(
+      `Berkas terlalu besar (${formatFileSize(size)}). Batas impor 1 MB. Pilih berkas JSON yang lebih kecil.`,
+    );
+  }
+}
+
+export function parseImportPayload(text, {byteSize} = {}) {
+  const source = typeof text === 'string' ? text : '';
+  const size = Number.isFinite(byteSize) ? byteSize : new TextEncoder().encode(source).length;
+  assertImportSize(size);
+  if (!source.trim()) {
+    throw new Error('Berkas kosong. Pilih berkas JSON hasil Ekspor JSON.');
+  }
+  try {
+    return JSON.parse(source);
+  } catch {
+    throw new Error('Berkas bukan JSON. Pilih berkas .json hasil Ekspor JSON.');
+  }
+}
+
 export function sanitizeImportedClips(value) {
   const raw = Array.isArray(value) ? value : (Array.isArray(value?.clips) ? value.clips : []);
   const seen = new Set();
