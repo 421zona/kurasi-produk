@@ -43,6 +43,7 @@ label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; }
 
 input[type="text"], input[type="search"], select {
   width: 100%;
+  min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -58,6 +59,7 @@ input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--acce
   background: #fff;
   color: var(--text);
   border-radius: 9px;
+  min-height: 44px;
   padding: 10px 14px;
   font: inherit;
   font-weight: 600;
@@ -65,14 +67,14 @@ input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--acce
 }
 .btn:hover { border-color: #c6cdd8; }
 .btn--primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); justify-self: start; }
-.btn--small { padding: 7px 10px; font-size: 0.85rem; }
+.btn--small { min-height: 44px; padding: 10px 12px; font-size: 0.85rem; }
 .btn--danger { color: var(--danger); }
 
 .status { min-height: 1.4em; margin: 10px 0 0; font-size: 0.88rem; color: var(--muted); }
 .status .btn { margin-left: 6px; }
 .small { font-size: 0.8rem; }
 .advanced { border-top: 1px dashed var(--line); padding-top: 10px; }
-.advanced summary { font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--muted); }
+.advanced summary { padding: 12px 0; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: var(--muted); }
 .advanced[open] summary { margin-bottom: 10px; }
 .toolbar { display: grid; grid-template-columns: 1fr 170px 170px; gap: 10px; margin-bottom: 10px; }
 .toolbar--actions { display: flex; flex-wrap: wrap; }
@@ -89,7 +91,7 @@ input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--acce
 .clip__title { margin: 8px 0 4px; font-size: 1rem; overflow-wrap: anywhere; }
 .clip__meta { margin: 0 0 4px; font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
 .clip__note { margin: 0 0 8px; font-size: 0.88rem; }
-.clip__link { color: var(--accent); font-size: 0.88rem; font-weight: 600; }
+.clip__link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 0.88rem; font-weight: 600; }
 .clip__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 footer { color: var(--muted); font-size: 0.84rem; text-align: center; padding: 8px 4px; }
